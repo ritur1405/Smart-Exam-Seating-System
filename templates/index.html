@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Exam Seating Arrangement System - AI Powered</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for professional iconography -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Custom CSS Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="academic-theme">
+
+    <!-- LOGIN SCREEN (Displays when not authenticated) -->
+    <div id="login-overlay" class="login-overlay">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="icon-glow"><i class="fa-solid fa-graduation-cap"></i></div>
+                <h2>Smart Exam Seating</h2>
+                <p>Academic AI Seating Coordinator Portal</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username"><i class="fa-solid fa-user"></i> Username</label>
+                    <input type="text" id="username" placeholder="Enter admin username" required value="admin">
+                </div>
+                <div class="form-group">
+                    <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required value="admin123">
+                </div>
+                <button type="submit" class="btn-primary btn-block"><i class="fa-solid fa-sign-in-alt"></i> Login to Portal</button>
+            </form>
+            <div class="login-footer">
+                <p>Default credentials: <strong>admin</strong> / <strong>admin123</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app-container" class="app-container hidden">
+        
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-graduation-cap brand-icon"></i>
+                <div class="brand-text">
+                    <h1>ExamOptima</h1>
+                    <span>AI Seating System</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-link active" data-tab="dashboard-tab" id="nav-dashboard">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </button>
+                <button class="nav-link" data-tab="students-tab" id="nav-students">
+                    <i class="fa-solid fa-users"></i> Student Directory
+                </button>
+                <button class="nav-link" data-tab="rooms-tab" id="nav-rooms">
+                    <i class="fa-solid fa-school"></i> Classroom Setup
+                </button>
+                <button class="nav-link" data-tab="seating-tab" id="nav-seating">
+                    <i class="fa-solid fa-chair"></i> Seating Generator
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar"><i class="fa-solid fa-user-shield"></i></div>
+                    <div class="user-info">
+                        <h4>Academic Admin</h4>
+                        <span>University Panel</span>
+                    </div>
+                </div>
+                <button id="btn-logout" class="btn-logout" title="Log Out">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            
+            <!-- HEADER -->
+            <header class="app-header">
+                <div class="header-title">
+                    <h2 id="current-tab-title">System Dashboard</h2>
+                    <p id="current-tab-desc">Overview of university capacity, students enrolled, and active optimizations.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="current-date">
+                        <i class="fa-solid fa-calendar-day"></i> <span id="header-date">May 23, 2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- TAB 1: DASHBOARD -->
+            <section id="dashboard-tab" class="tab-panel active">
+                <div class="stats-grid">
+                    <!-- Total Students -->
+                    <div class="stats-card">
+                        <div class="stats-header">
+                            <span class="stats-label">Total Enrolled Students</span>
+                            <div class="stats-icon bg-blue"><i class="fa-solid fa-user-graduate"></i></div>
+                        </div>
+                        <h2 class="stats-value" id="stat-total-students">-</h2>
+                        <div class="stats-footer">
+                            <span class="text-subtext"><strong id="stat-active-students">-</strong> Active | <strong id="stat-absent-students">-</strong> Absent</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Total Rooms -->
+                    <div class="stats-card">
+                        <div class="stats-header">
+                            <span class="stats-label">Configured Rooms</span>
+                            <div class="stats-icon bg-green"><i class="fa-solid fa-house-laptop"></i></div>
+                        </div>
+                        <h2 class="stats-value" id="stat-total-rooms">-</h2>
+                        <div class="stats-footer">
+                            <span class="text-subtext">Across <strong id="stat-total-capacity">-</strong> Total Seats</span>
+                        </div>
+                    </div>
+
+                    <!-- Seating Efficiency -->
+                    <div class="stats-card">
+                        <div class="stats-header">
+                            <span class="stats-label">Seating Capacity Used</span>
+                            <div class="stats-icon bg-orange"><i class="fa-solid fa-percent"></i></div>
+                        </div>
+                        <h2 class="stats-value" id="stat-efficiency">-</h2>
+                        <div class="stats-footer">
+                            <span class="text-subtext"><strong id="stat-seated-students">-</strong> Seated Students</span>
+                        </div>
+                    </div>
+
+                    <!-- Cheating Risk Score -->
+                    <div class="stats-card">
+                        <div class="stats-header">
+                            <span class="stats-label">Average Cheating Risk</span>
+                            <div class="stats-icon bg-red" id="risk-icon-container"><i class="fa-solid fa-shield-halved"></i></div>
+                        </div>
+                        <h2 class="stats-value" id="stat-risk">-</h2>
+                        <div class="stats-footer">
+                            <span class="text-subtext" id="stat-risk-evaluation">Perfect Separation</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DASHBOARD DOUBLE BLOCK -->
+                <div class="dashboard-double-grid">
+                    <div class="dashboard-card main-chart-card">
+                        <h3><i class="fa-solid fa-sliders"></i> Seating Management Quick Center</h3>
+                        <p class="section-desc">Instantly calculate arrangements using the Constraint Satisfaction AI Engine.</p>
+                        
+                        <div class="quick-action-panel">
+                            <div class="dashboard-action-card">
+                                <div class="action-icon"><i class="fa-solid fa-microchip"></i></div>
+                                <h4>Generate Optimized Seating</h4>
+                                <p>Solves standard proximity constraints, aligning subject distributions evenly.</p>
+                                <button class="btn-primary btn-generate-seating"><i class="fa-solid fa-play"></i> Generate Now</button>
+                            </div>
+                            <div class="dashboard-action-card">
+                                <div class="action-icon"><i class="fa-solid fa-shuffle"></i></div>
+                                <h4>Reshuffle Arrangements</h4>
+                                <p>Applies localized search perturbations to yield alternate optimized layouts.</p>
+                                <button class="btn-accent btn-reshuffle-seating"><i class="fa-solid fa-arrows-rotate"></i> Shuffling Roll</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card stats-breakdown-card">
+                        <h3><i class="fa-solid fa-circle-info"></i> Subject Enrollment Overview</h3>
+                        <div class="subject-stats-list" id="dashboard-subject-list">
+                            <!-- Populated dynamically via JS -->
+                            <div class="subject-stat-item placeholder">Loading subject breakdown...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: STUDENTS -->
+            <section id="students-tab" class="tab-panel">
+                <div class="management-layout">
+                    <!-- Add Student Column -->
+                    <div class="form-container-card">
+                        <h3><i class="fa-solid fa-user-plus"></i> Add New Student</h3>
+                        <form id="add-student-form">
+                            <div class="form-group">
+                                <label for="stud-name">Full Name</label>
+                                <input type="text" id="stud-name" placeholder="E.g. Rohan Sen" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="stud-roll">USN / Roll Number</label>
+                                <input type="text" id="stud-roll" placeholder="E.g. 1SG22CS045" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col-6">
+                                    <label for="stud-branch">Branch</label>
+                                    <select id="stud-branch" required>
+                                        <option value="">Select</option>
+                                        <option value="CSE">CSE</option>
+                                        <option value="ISE">ISE</option>
+                                        <option value="ECE">ECE</option>
+                                        <option value="ME">ME</option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label for="stud-semester">Semester</label>
+                                    <select id="stud-semester" required>
+                                        <option value="1">1st Sem</option>
+                                        <option value="2">2nd Sem</option>
+                                        <option value="3">3rd Sem</option>
+                                        <option value="4" selected>4th Sem</option>
+                                        <option value="5">5th Sem</option>
+                                        <option value="6">6th Sem</option>
+                                        <option value="7">7th Sem</option>
+                                        <option value="8">8th Sem</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="stud-subject">Exam Subject</label>
+                                <input type="text" id="stud-subject" placeholder="E.g. Artificial Intelligence" required>
+                            </div>
+                            <button type="submit" class="btn-primary btn-block"><i class="fa-solid fa-check"></i> Add to Database</button>
+                        </form>
+                    </div>
+
+                    <!-- Student List Column -->
+                    <div class="table-container-card">
+                        <div class="table-header">
+                            <h3><i class="fa-solid fa-table-list"></i> Enrolled Students</h3>
+                            <div class="search-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="search-students" placeholder="Search by name, roll, or branch...">
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="academic-table" id="students-table">
+                                <thead>
+                                    <tr>
+                                        <th>Roll Number</th>
+                                        <th>Name</th>
+                                        <th>Branch</th>
+                                        <th>Subject</th>
+                                        <th>Semester</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="students-table-body">
+                                    <!-- Rendered dynamically -->
+                                    <tr><td colspan="7" class="loading-td"><i class="fa-solid fa-spinner fa-spin"></i> Loading students...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: CLASSROOMS -->
+            <section id="rooms-tab" class="tab-panel">
+                <div class="management-layout">
+                    <!-- Add Classroom Card -->
+                    <div class="form-container-card">
+                        <h3><i class="fa-solid fa-circle-plus"></i> Configure Classroom</h3>
+                        <form id="add-room-form">
+                            <div class="form-group">
+                                <label for="room-name">Classroom Name / ID</label>
+                                <input type="text" id="room-name" placeholder="E.g. Room 104" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col-6">
+                                    <label for="room-rows">Number of Rows</label>
+                                    <input type="number" id="room-rows" min="1" max="15" placeholder="E.g. 5" required>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label for="room-cols">Columns per Row</label>
+                                    <input type="number" id="room-cols" min="1" max="15" placeholder="E.g. 6" required>
+                                </div>
+                            </div>
+                            <div class="capacity-preview-box">
+                                <span class="cap-lbl">Calculated Room Capacity:</span>
+                                <span class="cap-val" id="room-capacity-preview">0 Seats</span>
+                            </div>
+                            <button type="submit" class="btn-primary btn-block"><i class="fa-solid fa-check"></i> Add Classroom</button>
+                        </form>
+                    </div>
+
+                    <!-- Classroom Table Card -->
+                    <div class="table-container-card">
+                        <h3><i class="fa-solid fa-school"></i> Available Facilities</h3>
+                        <div class="table-responsive">
+                            <table class="academic-table" id="classrooms-table">
+                                <thead>
+                                    <tr>
+                                        <th>Classroom ID</th>
+                                        <th>Rows</th>
+                                        <th>Columns</th>
+                                        <th>Total Seating Capacity</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="classrooms-table-body">
+                                    <!-- Rendered dynamically -->
+                                    <tr><td colspan="5" class="loading-td"><i class="fa-solid fa-spinner fa-spin"></i> Loading classrooms...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: SEATING GENERATOR -->
+            <section id="seating-tab" class="tab-panel">
+                <div class="seating-management-header">
+                    <div class="seating-controls">
+                        <button class="btn-primary btn-generate-seating"><i class="fa-solid fa-circle-play"></i> Generate AI Seating</button>
+                        <button class="btn-accent btn-reshuffle-seating"><i class="fa-solid fa-rotate"></i> Dynamic Reshuffle</button>
+                        <button id="btn-print-seating" class="btn-secondary"><i class="fa-solid fa-print"></i> Print Arrangements</button>
+                    </div>
+                    
+                    <div class="seating-info-pills">
+                        <div class="info-pill">
+                            <span class="info-lbl">Seated Students:</span>
+                            <span class="info-val" id="seating-assigned-lbl">0</span>
+                        </div>
+                        <div class="info-pill">
+                            <span class="info-lbl">Remaining:</span>
+                            <span class="info-val" id="seating-unassigned-lbl">0</span>
+                        </div>
+                        <div class="info-pill">
+                            <span class="info-lbl">Avg Cheating Risk:</span>
+                            <span class="info-val" id="seating-risk-lbl">0.0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NO ARRANGEMENT PANEL -->
+                <div id="no-seating-box" class="no-seating-container">
+                    <div class="empty-state-icon"><i class="fa-solid fa-chair"></i></div>
+                    <h3>No Active Seating Arrangement</h3>
+                    <p>The seating database is empty. Click "Generate AI Seating" to run the CSP allocation constraints engine.</p>
+                    <button class="btn-primary btn-generate-seating btn-large"><i class="fa-solid fa-play"></i> Generate Seating</button>
+                </div>
+
+                <!-- ACTIVE ARRANGEMENT DISPLAY -->
+                <div id="active-seating-box" class="active-seating-container hidden">
+                    <!-- ROOM NAVIGATION TABS -->
+                    <div class="room-selector-tabs" id="room-tab-headers">
+                        <!-- Populated dynamically: button tags -->
+                    </div>
+
+                    <!-- ROOM LAYOUT PANEL -->
+                    <div class="seating-layout-panel">
+                        <div class="room-layout-meta">
+                            <div>
+                                <h3 id="display-room-title">Room Name</h3>
+                                <p id="display-room-desc">Capacity: 30 seats | Rows: 5 | Columns: 6</p>
+                            </div>
+                            <div class="room-cheating-risk-badge">
+                                <span class="risk-badge-lbl">Room Risk:</span>
+                                <span class="risk-badge-val" id="display-room-risk">0.0%</span>
+                            </div>
+                        </div>
+
+                        <!-- COLOR LEGEND -->
+                        <div class="subject-legend-container" id="subject-legend">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+
+                        <!-- VISUAL SEATING GRID -->
+                        <div class="seating-grid-container">
+                            <div class="seating-grid" id="visual-seating-grid">
+                                <!-- Generated Dynamically -->
+                            </div>
+                        </div>
+                        
+                        <!-- SEAT DETAILS MODAL/DRAWER -->
+                        <div id="seat-details-panel" class="seat-details-panel hidden">
+                            <div class="seat-details-header">
+                                <h4><i class="fa-solid fa-circle-user"></i> Seat Allocation Details</h4>
+                                <button id="btn-close-details" class="btn-close"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                            <div class="seat-details-body" id="seat-details-content">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Main JavaScript App Controller -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
